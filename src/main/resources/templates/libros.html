@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Libros - Biblioteca Virtual</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/inicio">
+            <i class="fas fa-book-reader"></i> Biblioteca Virtual
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/inicio">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/libros">Libros</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/prestamos">Préstamos</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/reservas">Reservas</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle"></i> Admin
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/politicas">Políticas</a></li>
+                        <li><a class="dropdown-item" href="/pagos">Pagos</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/login">Cerrar Sesión</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-book"></i> Gestión de Libros</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalLibro" id="btnNuevoLibro">
+            <i class="fas fa-plus"></i> Nuevo Libro
+        </button>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" id="inputBusqueda" placeholder="Buscar por título, autor o ISBN">
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select">
+                        <option selected>Todos los estados</option>
+                        <option>Con ejemplares disponibles</option>
+                        <option>Sin disponibilidad</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-secondary w-100" id="btnBuscar">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Editorial</th>
+                        <th>ISBN</th>
+                        <th>Categoría</th>
+                        <th>Ejemplares</th>
+                        <th>Disponibles</th>
+                        <th>Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#">Anterior</a>
+                    </li>
+                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="#">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalLibro" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalTitle"><i class="fas fa-book"></i> Nuevo Libro</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formLibro">
+                    <input type="hidden" name="idLibro" id="idLibroHidden">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Título *</label>
+                            <input type="text" class="form-control" name="titulo" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">ISBN</label>
+                            <input type="text" class="form-control" name="isbn">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Autor</label>
+                            <input type="text" class="form-control" name="autor">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Editorial</label>
+                            <input type="text" class="form-control" name="editorial">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Categoría</label>
+                            <select class="form-select" name="categoria">
+                                <option value="">Seleccionar...</option>
+                                <option>Ficción</option>
+                                <option>No Ficción</option>
+                                <option>Ciencia</option>
+                                <option>Historia</option>
+                                <option>Tecnología</option>
+                                <option>Arte</option>
+                                <option>Biografía</option>
+                                <option>Infantil</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Número de Ejemplares *</label>
+                            <input type="number" class="form-control" name="totalEjemplares" min="1" value="1" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="formLibro" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Tu código JavaScript para el CRUD de Libros no ha sido modificado,
+    // ya que es correcto para interactuar con tu API REST.
+    // ...
+    const API_BASE_URL = 'http://localhost:8081/api';
+    const API_LIBROS_URL = `${API_BASE_URL}/libros`;
+
+    // Elementos del Modal de Libro
+    const formLibro = document.getElementById('formLibro');
+    const modalLibro = new bootstrap.Modal(document.getElementById('modalLibro'));
+    const modalTitle = document.getElementById('modalTitle');
+    const idLibroHidden = document.getElementById('idLibroHidden');
+
+    // Elementos de Búsqueda y Tabla
+    const inputBusqueda = document.getElementById('inputBusqueda');
+    const btnBuscar = document.getElementById('btnBuscar');
+    const tablaBody = document.querySelector('.table-hover tbody');
+    const btnNuevoLibro = document.getElementById('btnNuevoLibro');
+
+    // =================================================================
+    // 5. FUNCIÓN PARA CARGAR Y MOSTRAR LIBROS (ACTUALIZADA)
+    // =================================================================
+    async function cargarLibros(keyword = '') {
+        let url = API_LIBROS_URL;
+        // NOTA: Asumimos que tu backend Spring Data REST soporta la búsqueda
+        // por palabras clave de esta forma o a través de un controlador específico.
+        if (keyword.trim() !== '') {
+            const encodedKeyword = encodeURIComponent(keyword.trim());
+            // Si la búsqueda es personalizada, ajusta el endpoint si es necesario
+            // (ej: /libros/search?q=...)
+            url = `${API_LIBROS_URL}?keyword=${encodedKeyword}`;
+        }
+
+        try {
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error(`Error al cargar los libros: ${response.status}`);
+            }
+
+            const libros = await response.json();
+            tablaBody.innerHTML = '';
+
+            if (libros.length === 0) {
+                let mensaje = (keyword.trim() !== '')
+                    ? `No se encontraron libros que coincidan con "${keyword}".`
+                    : 'No hay libros registrados.';
+
+                tablaBody.innerHTML = `<tr><td colspan="9" class="text-center">${mensaje}</td></tr>`;
+                return;
+            }
+
+            // 2. Poblar la tabla con los resultados
+            libros.forEach(libro => {
+                const totalEjemplares = libro.totalEjemplares || 0;
+                // Asumimos que 'prestados' viene del backend y es el número de ejemplares prestados
+                const disponibles = totalEjemplares - (libro.prestados || 0);
+
+                let badgeClass = 'bg-success';
+                if (disponibles === 0) {
+                    badgeClass = 'bg-danger';
+                } else if (disponibles <= 1) {
+                    badgeClass = 'bg-warning';
+                }
+
+                const row = `
+                    <tr id="libro-${libro.idLibro}">
+                        <td>${libro.idLibro}</td>
+                        <td>${libro.titulo}</td>
+                        <td>${libro.autor || 'N/A'}</td>
+                        <td>${libro.editorial || 'N/A'}</td>
+                        <td>${libro.isbn || 'N/A'}</td>
+                        <td><span class="badge bg-info">${libro.categoria || 'Sin Categoría'}</span></td>
+                        <td>${totalEjemplares}</td>
+                        <td><span class="badge ${badgeClass}">${disponibles}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-warning editar-libro" title="Editar" data-libro-id="${libro.idLibro}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger eliminar-libro" title="Eliminar" data-libro-id="${libro.idLibro}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tablaBody.innerHTML += row;
+            });
+
+        } catch (error) {
+            console.error('Error al obtener/buscar libros:', error);
+            tablaBody.innerHTML = `<tr><td colspan="9" class="text-center text-danger">Error al conectar con la API: ${error.message}</td></tr>`;
+        }
+    }
+
+    // =================================================================
+    // 6. FUNCIÓN PARA ELIMINAR LIBRO
+    // =================================================================
+    async function eliminarLibro(idLibro) {
+        if (!confirm(`¿Está seguro de que desea eliminar el libro con ID ${idLibro}? Esta acción es irreversible.`)) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_LIBROS_URL}/${idLibro}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok || response.status === 204) {
+                alert(`✅ Libro con ID ${idLibro} eliminado con éxito.`);
+                cargarLibros(inputBusqueda.value); // Recargar con la búsqueda actual
+            } else if (response.status === 404) {
+                alert(`❌ Error: Libro con ID ${idLibro} no encontrado.`);
+            } else {
+                const errorText = await response.text();
+                throw new Error(`Error ${response.status}: ${errorText}`);
+            }
+
+        } catch (error) {
+            console.error('Error al eliminar:', error);
+            alert(`❌ Error al eliminar el libro: ${error.message}`);
+        }
+    }
+
+    // =================================================================
+    // 9. FUNCIÓN PARA CARGAR DATOS DEL LIBRO EN EL MODAL (NUEVA)
+    // =================================================================
+    async function cargarLibroParaEditar(idLibro) {
+        try {
+            const response = await fetch(`${API_LIBROS_URL}/${idLibro}`);
+
+            if (!response.ok) {
+                throw new Error(`Error ${response.status} al obtener el libro.`);
+            }
+
+            const libro = await response.json();
+
+            // 1. Configurar el modal para la edición
+            modalTitle.innerHTML = `<i class="fas fa-edit"></i> Editar Libro (ID: ${idLibro})`;
+            idLibroHidden.value = idLibro; // Guarda el ID para el PUT
+
+            // 2. Llenar el formulario con los datos
+            formLibro.elements['titulo'].value = libro.titulo || '';
+            formLibro.elements['isbn'].value = libro.isbn || '';
+            formLibro.elements['autor'].value = libro.autor || '';
+            formLibro.elements['editorial'].value = libro.editorial || '';
+
+            // Asignar Categoría
+            if (libro.categoria) {
+                formLibro.elements['categoria'].value = libro.categoria;
+            } else {
+                 formLibro.elements['categoria'].value = ""; // Seleccionar la opción "Seleccionar..."
+            }
+
+            // Asignar Ejemplares (Usamos el campo totalEjemplares para la edición)
+            formLibro.elements['totalEjemplares'].value = libro.totalEjemplares || 0;
+
+            modalLibro.show();
+
+        } catch (error) {
+            console.error('Error al cargar datos para edición:', error);
+            alert(`❌ Error al cargar datos del libro: ${error.message}`);
+        }
+    }
+
+
+    // =================================================================
+    // 1. FUNCIÓN DE GUARDADO/ACTUALIZACIÓN (POST/PUT)
+    // =================================================================
+    formLibro.addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const idLibro = idLibroHidden.value; // Verifica si hay un ID para saber si es Editar
+        const method = idLibro ? 'PUT' : 'POST';
+        const url = idLibro ? `${API_LIBROS_URL}/${idLibro}` : API_LIBROS_URL;
+
+        const numEjemplares = parseInt(formLibro.elements['totalEjemplares'].value) || 0;
+
+        const libroData = {
+            titulo: formLibro.elements['titulo'].value,
+            autor: formLibro.elements['autor'].value,
+            editorial: formLibro.elements['editorial'].value,
+            isbn: formLibro.elements['isbn'].value,
+            categoria: formLibro.elements['categoria'].value,
+
+            // Usamos el nombre 'totalEjemplares' tanto para crear como para actualizar
+            totalEjemplares: numEjemplares
+        };
+
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(libroData)
+        })
+        .then(async response => {
+            if (response.ok) {
+                if (response.status === 204) return {}; // Si es PUT sin cuerpo de respuesta
+                return response.json();
+            }
+            const errorBody = await response.text();
+            let errorMessage = `Error ${response.status}: ${errorBody.substring(0, 100)}...`;
+            if (response.status === 409) {
+                 errorMessage = `Error: El ISBN proporcionado ya existe.`;
+            }
+            throw new Error(errorMessage);
+        })
+        .then(data => {
+            const mensaje = idLibro
+                ? `✅ Libro con ID ${idLibro} actualizado con éxito.`
+                : `✅ Libro "${data.titulo}" guardado con éxito.`;
+
+            alert(mensaje);
+            formLibro.reset();
+            modalLibro.hide();
+            cargarLibros(inputBusqueda.value); // Recargar con la búsqueda actual
+        })
+        .catch(error => {
+            console.error('Error al guardar/actualizar:', error);
+            alert(`❌ Error en la operación: ${error.message}`);
+        });
+    });
+
+    // =================================================================
+    // 7. LISTENER DE EVENTOS DE CLIC EN LA TABLA (ACTUALIZADO)
+    // =================================================================
+    document.querySelector('.table-hover tbody').addEventListener('click', function(event) {
+        const target = event.target.closest('button');
+
+        if (!target) return;
+
+        const idLibro = target.getAttribute('data-libro-id');
+
+        if (target.classList.contains('eliminar-libro')) {
+            eliminarLibro(idLibro);
+        } else if (target.classList.contains('editar-libro')) {
+            cargarLibroParaEditar(idLibro);
+        }
+    });
+
+    // =================================================================
+    // 8. LISTENERS DE BÚSQUEDA
+    // =================================================================
+    btnBuscar.addEventListener('click', function() {
+        const busqueda = inputBusqueda.value;
+        cargarLibros(busqueda);
+    });
+
+    inputBusqueda.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            const busqueda = inputBusqueda.value;
+            cargarLibros(busqueda);
+        }
+    });
+
+    // =================================================================
+    // 4. LIMPIEZA DE FORMULARIOS AL ABRIR MODALES (MEJORADO)
+    // =================================================================
+    document.getElementById('modalLibro').addEventListener('show.bs.modal', function (event) {
+        const relatedTarget = event.relatedTarget;
+
+        // Si el modal se abre desde el botón 'Nuevo Libro', se resetea y configura como POST
+        if (relatedTarget === btnNuevoLibro) {
+            modalTitle.innerHTML = '<i class="fas fa-book"></i> Nuevo Libro';
+            formLibro.reset();
+            idLibroHidden.value = ''; // Limpia el ID para forzar el POST
+            formLibro.elements['totalEjemplares'].value = 1; // Valor por defecto
+        }
+        // Si se abre desde el botón 'Editar', la función cargarLibroParaEditar ya se encargó de llenarlo.
+    });
+
+    // =================================================================
+    // LLAMADA INICIAL: CARGAR LIBROS AL INICIO DE LA PÁGINA
+    // =================================================================
+    document.addEventListener('DOMContentLoaded', () => cargarLibros());
+</script>
+</body>
+</html>

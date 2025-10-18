@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Reservas - Biblioteca Virtual</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background-color: #f8f9fa;
+    }
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .footer {
+        margin-top: auto;
+        background-color: #e9ecef;
+    }
+    .error-message {
+        color: #dc3545;
+        font-weight: bold;
+    }
+    .table-action-buttons .btn {
+        margin-right: 0.25rem;
+    }
+    .table-expiring {
+        background-color: #fff3cd;
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/inicio">
+      <i class="fas fa-book-reader"></i> Biblioteca Virtual
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="/inicio">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/libros">Libros</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/prestamos">Préstamos</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="/reservas">Reservas</a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="fas fa-user-circle"></i> Admin
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/politicas">Políticas</a></li>
+            <li><a class="dropdown-item" href="/pagos">Pagos</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/login">Cerrar Sesión</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4 mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-bookmark"></i> Gestión de Reservas (DB)</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalReserva">
+      <i class="fas fa-plus"></i> Nueva Reserva
+    </button>
+  </div>
+
+  <div id="status-alert" class="alert alert-info d-none" role="alert">
+    <i class="fas fa-circle-notch fa-spin"></i> Cargando datos...
+  </div>
+
+  <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-8">
+          <input type="text" class="form-control" id="inputBusqueda" placeholder="Buscar por usuario, libro o ID">
+        </div>
+        <div class="col-md-2">
+          <select class="form-select" id="selectEstado">
+            <option value="todos" selected>Todos los estados</option>
+            <option value="activa">Activa</option>
+            <option value="cumplida">Cumplida</option>
+            <option value="cancelada">Cancelada</option>
+            <option value="expirada">Expirada</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-secondary w-100" id="btnFiltrar">
+            <i class="fas fa-search"></i> Filtrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="nav nav-pills mb-3" id="tabReservas" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#activas">Activas (<span id="count-activa">0</span>)</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#cumplidas">Cumplidas (<span id="count-cumplida">0</span>)</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#expiradas">Expiradas (<span id="count-expirada">0</span>)</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#canceladas">Canceladas (<span id="count-cancelada">0</span>)</a></li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="activas" role="tabpanel">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Libro</th>
+                <th>Fecha Creación</th>
+                <th>Expira En</th>
+                <th>Prioridad</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+              </thead>
+              <tbody id="table-body-activa">
+              <tr><td colspan="8" class="text-center text-muted">Cargando reservas activas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane fade" id="cumplidas" role="tabpanel">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+              <tr><th>ID</th><th>Usuario</th><th>Libro</th><th>Fecha Creación</th><th>Fecha Cumplimiento</th></tr>
+              </thead>
+              <tbody id="table-body-cumplida">
+              <tr><td colspan="5" class="text-center text-muted">Cargando reservas cumplidas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane fade" id="expiradas" role="tabpanel">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+              <tr><th>ID</th><th>Usuario</th><th>Libro</th><th>Fecha Creación</th><th>Fecha Expiración</th></tr>
+              </thead>
+              <tbody id="table-body-expirada">
+              <tr><td colspan="5" class="text-center text-muted">Cargando reservas expiradas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane fade" id="canceladas" role="tabpanel">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+              <tr><th>ID</th><th>Usuario</th><th>Libro</th><th>Fecha Creación</th><th>Fecha Cancelación</th></tr>
+              </thead>
+              <tbody id="table-body-cancelada">
+              <tr><td colspan="5" class="text-center text-muted">Cargando reservas canceladas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalReserva" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="fas fa-bookmark"></i> Nueva Reserva</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formReserva">
+          <div class="mb-3">
+            <label class="form-label">Usuario *</label>
+            <select class="form-select" name="idUsuario" id="selectUsuario" required>
+              <option value="">Seleccione un usuario</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Libro *</label>
+            <select class="form-select" name="idLibro" id="selectLibro" required>
+              <option value="">Seleccione un libro</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="fecha_expiracion" class="form-label">Fecha de Expiración *</label>
+            <input type="datetime-local" class="form-control" id="fecha_expiracion" name="fechaExpiracion" required>
+          </div>
+          <div id="reserva-error-message" class="text-danger mb-3 d-none"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" form="formReserva" class="btn btn-primary" id="btnGuardarReserva">Guardar Reserva</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalCumplirReserva" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title"><i class="fas fa-check-circle"></i> Convertir a Préstamo</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>¿Confirma que el usuario <strong><span id="cumplir-usuario"></span></strong> va a retirar <strong>"<span id="cumplir-libro"></span>"</strong>?</p>
+        <p class="text-danger"><i class="fas fa-exclamation-circle"></i> Esto creará un nuevo registro de préstamo.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Atrás</button>
+        <button type="button" class="btn btn-success" id="btnConfirmarPrestamo">Confirmar Préstamo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer mt-auto py-3 bg-light">
+  <div class="container text-center">
+    <span class="text-muted">© 2025 Biblioteca Virtual. MySQL Backend.</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  const API_BASE_URL = 'http://localhost:8081/api';
+
+  const statusAlert = document.getElementById('status-alert');
+  const reservaErrorMessage = document.getElementById('reserva-error-message');
+  let currentReservaToFulfill = null;
+  let allReservas = [];
+
+  async function apiRequest(endpoint, options = {}) {
+    try {
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...options.headers
+        },
+        ...options
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        let errorData;
+        try {
+          errorData = JSON.parse(errorText);
+        } catch (e) {
+          errorData = { message: `Error ${response.status}: ${errorText || 'Error desconocido del servidor.'}` };
+        }
+        throw new Error(errorData.message || 'Error en la petición');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error en API:', error);
+      throw error;
+    }
+  }
+
+  async function fetchReservas() {
+    return await apiRequest('/reservas');
+  }
+
+  async function fetchUsuarios() {
+    return await apiRequest('/usuarios');
+  }
+
+  async function fetchLibros() {
+    return await apiRequest('/libros');
+  }
+
+  async function createReserva(data) {
+    return await apiRequest('/reservas', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  }
+
+  async function cumplirReserva(id) {
+    return await apiRequest(`/reservas/${id}/cumplir`, {
+      method: 'PUT'
+    });
+  }
+
+  async function cancelarReserva(id) {
+    return await apiRequest(`/reservas/${id}/cancelar`, {
+      method: 'PUT'
+    });
+  }
+
+  async function initializeApp() {
+    statusAlert.classList.remove('d-none');
+    statusAlert.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Cargando datos...';
+
+    try {
+      const [reservasResult, usuariosResult, librosResult] = await Promise.allSettled([
+        loadReservas(),
+        loadUsuarios(),
+        loadLibros()
+      ]);
+
+      if (reservasResult.status === 'rejected' || usuariosResult.status === 'rejected' || librosResult.status === 'rejected') {
+          throw new Error("No se pudieron cargar todos los recursos. Verifique el Backend.");
+      }
+
+      statusAlert.classList.add('d-none');
+      setInterval(loadReservas, 30000);
+
+    } catch (error) {
+      statusAlert.classList.remove('alert-info');
+      statusAlert.classList.add('alert-danger');
+      statusAlert.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Error de conexión: ${error.message}`;
+      console.error('Error al inicializar:', error);
+    }
+  }
+
+  async function loadReservas() {
+    try {
+      const data = await fetchReservas();
+      allReservas = data;
+      renderReservas(allReservas);
+    } catch (error) {
+      console.error('Error al cargar reservas:', error);
+      showError('No se pudieron cargar las reservas');
+      throw error;
+    }
+  }
+
+  async function loadUsuarios() {
+    try {
+      const usuarios = await fetchUsuarios();
+      const select = document.getElementById('selectUsuario');
+      select.innerHTML = '<option value="">Seleccione un usuario</option>';
+
+      usuarios.forEach(usuario => {
+        const option = document.createElement('option');
+        option.value = usuario.idUsuario;
+        option.textContent = `${usuario.nombre} (${usuario.email})`;
+        select.appendChild(option);
+      });
+    } catch (error) {
+      console.error('Error al cargar usuarios:', error);
+      throw error;
+    }
+  }
+
+  async function loadLibros() {
+    try {
+      const libros = await fetchLibros();
+      const select = document.getElementById('selectLibro');
+      select.innerHTML = '<option value="">Seleccione un libro</option>';
+
+      libros.forEach(libro => {
+        const option = document.createElement('option');
+        option.value = libro.idLibro;
+        option.textContent = `${libro.titulo} - ${libro.autor || 'Autor desconocido'}`;
+        select.appendChild(option);
+      });
+    } catch (error) {
+      console.error('Error al cargar libros:', error);
+      throw error;
+    }
+  }
+
+  function renderReservas(reservas) {
+    const tableBodies = {
+      'activa': document.getElementById('table-body-activa'),
+      'cumplida': document.getElementById('table-body-cumplida'),
+      'cancelada': document.getElementById('table-body-cancelada'),
+      'expirada': document.getElementById('table-body-expirada')
+    };
+
+    const counts = { 'activa': 0, 'cumplida': 0, 'cancelada': 0, 'expirada': 0 };
+
+    Object.values(tableBodies).forEach(tbody => tbody.innerHTML = '');
+
+    reservas.forEach(reserva => {
+      const estado = (reserva.estado || '').toLowerCase();
+      if (counts.hasOwnProperty(estado)) {
+        counts[estado]++;
+      }
+
+      if (tableBodies[estado]) {
+        const row = createReservaRow(reserva);
+        tableBodies[estado].appendChild(row);
+      }
+    });
+
+    Object.keys(counts).forEach(estado => {
+      const countElement = document.getElementById(`count-${estado}`);
+      if (countElement) {
+        countElement.textContent = counts[estado];
+      }
+    });
+
+    Object.keys(tableBodies).forEach(estado => {
+      const colspan = (estado === 'activa') ? 8 : 5;
+      if (counts[estado] === 0 && tableBodies[estado]) {
+        tableBodies[estado].innerHTML = `<tr><td colspan="${colspan}" class="text-center text-muted">No hay reservas en estado: ${estado.charAt(0).toUpperCase() + estado.slice(1)}</td></tr>`;
+      }
+    });
+  }
+
+  function createReservaRow(reserva) {
+    const tr = document.createElement('tr');
+    const isExpiringSoon = isDateNear(reserva.fechaExpiracion);
+
+    if (isExpiringSoon) {
+      tr.classList.add('table-warning');
+    }
+
+    const estado = (reserva.estado || '').toLowerCase();
+    const badgeClass = {
+      'activa': 'bg-info',
+      'cumplida': 'bg-success',
+      'cancelada': 'bg-danger',
+      'expirada': 'bg-secondary'
+    }[estado] || 'bg-secondary';
+
+    const formattedCreationDate = formatDateTime(reserva.creadaEn);
+    const formattedExpirationDate = formatDateTime(reserva.fechaExpiracion);
+    const usuarioNombre = reserva.usuario?.nombre || 'N/A';
+    const libroTitulo = reserva.libro?.titulo || 'N/A';
+
+    tr.innerHTML = `
+      <td>${reserva.idReserva}</td>
+      <td>${usuarioNombre}</td>
+      <td>${libroTitulo}</td>
+      <td>${formattedCreationDate}</td>
+      <td>${formattedExpirationDate}</td>
+      <td><span class="badge bg-primary">${reserva.prioridad}</span></td>
+      <td><span class="badge ${badgeClass}">${estado.charAt(0).toUpperCase() + estado.slice(1)}</span></td>
+      <td class="table-action-buttons">
+        ${estado === 'activa' ?
+          `<button class="btn btn-sm btn-success" title="Convertir a préstamo" onclick="openCumplirModal(${reserva.idReserva}, '${usuarioNombre.replace(/'/g, "\\'")}', '${libroTitulo.replace(/'/g, "\\'")}')">
+            <i class="fas fa-check"></i>
+          </button>
+          <button class="btn btn-sm btn-danger" title="Cancelar Reserva" onclick="cancelReserva(${reserva.idReserva})">
+            <i class="fas fa-times"></i>
+          </button>`
+          : ''
+        }
+      </td>
+    `;
+    return tr;
+  }
+
+  document.getElementById('formReserva').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    reservaErrorMessage.classList.add('d-none');
+    const btnGuardar = document.getElementById('btnGuardarReserva');
+    btnGuardar.disabled = true;
+
+    const formData = new FormData(e.target);
+    const data = {
+      usuario: { idUsuario: parseInt(formData.get('idUsuario')) },
+      libro: { idLibro: parseInt(formData.get('idLibro')) },
+      fechaExpiracion: formData.get('fechaExpiracion')
+    };
+
+    try {
+      await createReserva(data);
+
+      const modalElement = document.getElementById('modalReserva');
+      const modal = bootstrap.Modal.getInstance(modalElement);
+      modal.hide();
+      e.target.reset();
+
+      await loadReservas();
+
+    } catch (error) {
+      displayError(error.message);
+    } finally {
+      btnGuardar.disabled = false;
+    }
+  });
+
+  window.openCumplirModal = function(id, userName, bookTitle) {
+    currentReservaToFulfill = id;
+    document.getElementById('cumplir-usuario').textContent = userName;
+    document.getElementById('cumplir-libro').textContent = bookTitle;
+
+    const modal = new bootstrap.Modal(document.getElementById('modalCumplirReserva'));
+    modal.show();
+  };
+
+  document.getElementById('btnConfirmarPrestamo').addEventListener('click', async () => {
+    if (!currentReservaToFulfill) return;
+
+    const btnConfirmar = document.getElementById('btnConfirmarPrestamo');
+    btnConfirmar.disabled = true;
+
+    try {
+      await cumplirReserva(currentReservaToFulfill);
+
+      const modalElement = document.getElementById('modalCumplirReserva');
+      const modal = bootstrap.Modal.getInstance(modalElement);
+      modal.hide();
+
+      await loadReservas();
+
+    } catch (error) {
+      console.error('Error al cumplir reserva:', error);
+      alert(`Error: ${error.message}`);
+    } finally {
+      btnConfirmar.disabled = false;
+      currentReservaToFulfill = null;
+    }
+  });
+
+  window.cancelReserva = async function(id) {
+    if (!confirm('¿Está seguro de cancelar esta reserva?')) return;
+
+    try {
+      await cancelarReserva(id);
+      await loadReservas();
+    } catch (error) {
+      console.error('Error al cancelar reserva:', error);
+      alert(`Error: ${error.message}`);
+    }
+  };
+
+  document.getElementById('btnFiltrar').addEventListener('click', () => {
+    const searchText = document.getElementById('inputBusqueda').value.toLowerCase();
+    const estadoFilter = document.getElementById('selectEstado').value;
+
+    let filtered = allReservas;
+
+    if (estadoFilter !== 'todos') {
+      filtered = filtered.filter(r => (r.estado || '').toLowerCase() === estadoFilter);
+    }
+
+    if (searchText) {
+      filtered = filtered.filter(r =>
+        r.idReserva.toString().includes(searchText) ||
+        (r.usuario?.nombre || '').toLowerCase().includes(searchText) ||
+        (r.libro?.titulo || '').toLowerCase().includes(searchText)
+      );
+    }
+
+    renderReservas(filtered);
+  });
+
+  function displayError(message) {
+    reservaErrorMessage.textContent = message;
+    reservaErrorMessage.classList.remove('d-none');
+    setTimeout(() => reservaErrorMessage.classList.add('d-none'), 5000);
+  }
+
+  function showError(message) {
+    statusAlert.classList.remove('d-none', 'alert-info');
+    statusAlert.classList.add('alert-danger');
+    statusAlert.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+  }
+
+  function formatDateTime(datetime) {
+    if (!datetime) return 'N/A';
+    const date = new Date(datetime);
+    return date.toLocaleString('es-ES', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  function isDateNear(dateStr) {
+    if (!dateStr) return false;
+    const expiration = new Date(dateStr).getTime();
+    const now = new Date().getTime();
+    const threeDays = 3 * 24 * 60 * 60 * 1000;
+    return (expiration > now && expiration - now < threeDays);
+  }
+
+  initializeApp();
+</script>
+</body>
+</html>
