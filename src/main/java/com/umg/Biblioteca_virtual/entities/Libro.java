@@ -27,5 +27,5 @@ public class Libro {
     private String categoria;
 
     @Column(name = "total_ejemplares", nullable = false)
-    private Integer totalEjemplares; // ¡CORREGIDO! Ya no se inicializa a 0 aquí
+    private Integer totalEjemplares;
 }

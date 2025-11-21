@@ -5,7 +5,7 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "politicas") // <-- AJUSTADO: Apunta a la tabla 'politicas' de tu script DDL
+@Table(name = "politicas")
 @Data
 public class PoliticaPrestamo {
     @Id

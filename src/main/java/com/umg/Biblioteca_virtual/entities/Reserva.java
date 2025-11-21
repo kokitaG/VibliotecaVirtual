@@ -24,10 +24,6 @@ public class Reserva {
     @Column(name = "fecha_reserva", nullable = false)
     private LocalDateTime fechaReserva = LocalDateTime.now();
 
-    // ====================================================================
-    // 💡 CORRECCIÓN CLAVE: Indica el formato que espera del frontend
-    // El formato 'dd/MM/yyyy HH:mm' coincide con '16/10/2025 00:00'
-    // ====================================================================
     @JsonFormat(pattern = "dd/MM/yyyy HH:mm")
     @Column(name = "fecha_expiracion", nullable = false)
     private LocalDateTime fechaExpiracion;
